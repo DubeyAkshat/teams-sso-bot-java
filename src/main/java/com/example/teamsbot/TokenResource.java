@@ -1,6 +1,6 @@
-package com.unifyapps.teamsbot;
+package com.example.teamsbot;
 
-import com.unifyapps.teamsbot.models.TokenResult;
+import com.example.teamsbot.models.TokenResult;  // Changed from com.unifyapps
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;

@@ -1,4 +1,4 @@
-package com.unifyapps.teamsbot.models;
+package com.example.teamsbot.models;
 
 import com.microsoft.bot.schema.ConversationReference;
 import java.time.Instant;
@@ -16,9 +16,19 @@ public class UserContext {
         this.lastUpdated = Instant.now();
     }
 
-    // Getters
-    public String getUserId() { return userId; }
-    public String getUserName() { return userName; }
-    public ConversationReference getConversationReference() { return conversationReference; }
-    public Instant getLastUpdated() { return lastUpdated; }
+    public String getUserId() {
+        return userId;
+    }
+
+    public String getUserName() {
+        return userName;
+    }
+
+    public ConversationReference getConversationReference() {
+        return conversationReference;
+    }
+
+    public Instant getLastUpdated() {
+        return lastUpdated;
+    }
 }

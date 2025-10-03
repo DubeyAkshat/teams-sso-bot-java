@@ -1,12 +1,12 @@
-package com.unifyapps.teamsbot;
+package com.example.teamsbot;
 
 import com.microsoft.bot.builder.*;
 import com.microsoft.bot.dialogs.*;
 import com.microsoft.bot.dialogs.prompts.OAuthPrompt;
 import com.microsoft.bot.dialogs.prompts.OAuthPromptSettings;
 import com.microsoft.bot.schema.*;
-import com.unifyapps.teamsbot.models.TokenResult;
-import com.unifyapps.teamsbot.models.UserContext;
+import com.example.teamsbot.models.TokenResult;
+import com.example.teamsbot.models.UserContext;
 import jakarta.enterprise.context.ApplicationScoped;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
@@ -45,7 +45,7 @@ public class TeamsBot extends ActivityHandler {
         oauthSettings.setTitle("Sign In");
 
         dialogs.add(new OAuthPrompt("loginPrompt", oauthSettings));
-        LOG.info("TeamsBot initialized");
+        LOG.info("TeamsBot initialized with OAuth prompt");
     }
 
     public void setAdapter(BotFrameworkAdapter adapter) {
@@ -74,23 +74,23 @@ public class TeamsBot extends ActivityHandler {
     }
 
     private CompletableFuture<Void> runDialog(TurnContext turnContext) {
-        return DialogContext.createContext(dialogs, turnContext, dialogState)
-                .thenCompose(dc -> {
-                    return dc.continueDialog().thenCompose(result -> {
-                        if (result.getStatus() == DialogTurnStatus.EMPTY) {
-                            return dc.beginDialog("loginPrompt").thenApply(r -> null);
-                        } else if (result.getStatus() == DialogTurnStatus.COMPLETE) {
-                            TokenResponse token = (TokenResponse) result.getResult();
-                            if (token != null) {
-                                LOG.infof("Token obtained (length: %d)", token.getToken().length());
-                                return turnContext.sendActivity(
-                                        String.format("You're signed in! Token length: %d", token.getToken().length())
-                                ).thenApply(r -> null);
-                            }
-                        }
-                        return CompletableFuture.completedFuture(null);
-                    });
-                });
+        return dialogState.get(turnContext, DialogState::new).thenCompose(state -> {
+            DialogContext dc = new DialogContext(dialogs, turnContext, state);  // Changed this line
+            return dc.continueDialog().thenCompose(result -> {
+                if (result.getStatus() == DialogTurnStatus.EMPTY) {
+                    return dc.beginDialog("loginPrompt").thenApply(r -> null);
+                } else if (result.getStatus() == DialogTurnStatus.COMPLETE) {
+                    TokenResponse token = (TokenResponse) result.getResult();
+                    if (token != null) {
+                        LOG.infof("Token obtained (length: %d)", token.getToken().length());
+                        return turnContext.sendActivity(
+                                String.format("You're signed in! Token length: %d", token.getToken().length())
+                        ).thenApply(r -> null);
+                    }
+                }
+                return CompletableFuture.completedFuture(null);
+            });
+        });
     }
 
     private void storeUserContext(TurnContext turnContext) {

@@ -1,4 +1,4 @@
-package com.unifyapps.teamsbot.models;
+package com.example.teamsbot.models;
 
 public class TokenResult {
     public boolean success;

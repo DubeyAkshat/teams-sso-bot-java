@@ -3,37 +3,39 @@ plugins {
     id 'io.quarkus' version '3.6.4'
 }
 
-group = 'com.unifyapps'
+group = 'com.example'
 version = '1.0.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
 
 repositories {
     mavenCentral()
 }
 
 dependencies {
+    // Quarkus Platform BOM
+    implementation enforcedPlatform('io.quarkus.platform:quarkus-bom:3.6.4')
+
     // Quarkus
-    implementation enforcedPlatform("io.quarkus.platform:quarkus-bom:3.6.4")
     implementation 'io.quarkus:quarkus-resteasy-reactive-jackson'
     implementation 'io.quarkus:quarkus-arc'
 
-    // Bot Framework - Using correct artifacts
+    // Bot Framework
     implementation 'com.microsoft.bot:bot-builder:4.14.0'
     implementation 'com.microsoft.bot:bot-connector:4.14.0'
     implementation 'com.microsoft.bot:bot-dialogs:4.14.0'
     implementation 'com.microsoft.bot:bot-schema:4.14.0'
 
-    // Microsoft Graph
-    implementation 'com.microsoft.graph:microsoft-graph:5.77.0'
-    implementation 'com.azure:azure-identity:1.11.1'
-
-    // Jackson for JSON
+    // Jackson
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.15.2'
 
     // Testing
     testImplementation 'io.quarkus:quarkus-junit5'
 }
 
-java {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
+test {
+    systemProperty "java.util.logging.manager", "org.jboss.logmanager.LogManager"
 }
