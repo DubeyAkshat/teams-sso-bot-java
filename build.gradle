@@ -26,8 +26,10 @@ dependencies {
     implementation 'com.microsoft.graph:microsoft-graph:5.77.0'
     implementation 'com.azure:azure-identity:1.11.1'
 
-    // Jackson for JSON
-    implementation 'com.fasterxml.jackson.core:jackson-databind:2.15.2'
+    // Jackson for JSON (versions managed by Quarkus BOM)
+    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310'
+    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jdk8'
+    implementation 'com.fasterxml.jackson.module:jackson-module-parameter-names'
 
     // Testing
     testImplementation 'io.quarkus:quarkus-junit5'

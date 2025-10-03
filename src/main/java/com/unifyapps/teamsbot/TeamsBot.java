@@ -1,13 +1,14 @@
 package com.unifyapps.teamsbot;
 
+import com.unifyapps.teamsbot.models.UserContext;
 import com.microsoft.bot.builder.*;
 import com.microsoft.bot.dialogs.*;
 import com.microsoft.bot.dialogs.prompts.OAuthPrompt;
 import com.microsoft.bot.dialogs.prompts.OAuthPromptSettings;
 import com.microsoft.bot.schema.*;
 import com.unifyapps.teamsbot.models.TokenResult;
-import com.unifyapps.teamsbot.models.UserContext;
 import jakarta.enterprise.context.ApplicationScoped;
+import io.quarkus.runtime.Startup;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
 
@@ -15,14 +16,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutionException;
 
 @ApplicationScoped
+@Startup
 public class TeamsBot extends ActivityHandler {
-
     private static final Logger LOG = Logger.getLogger(TeamsBot.class);
 
     @ConfigProperty(name = "bot.connection-name")
     String connectionName;
+
+    @ConfigProperty(name = "bot.app-id")
+    String appId;
 
     private final Map<String, UserContext> userContextMap = new ConcurrentHashMap<>();
     private BotFrameworkAdapter adapter;
@@ -57,7 +62,8 @@ public class TeamsBot extends ActivityHandler {
         LOG.infof("Message from: %s", turnContext.getActivity().getFrom().getName());
 
         storeUserContext(turnContext);
-        return runDialog(turnContext);
+        return runDialog(turnContext)
+                .thenCompose(v -> conversationState.saveChanges(turnContext));
     }
 
     @Override
@@ -74,23 +80,23 @@ public class TeamsBot extends ActivityHandler {
     }
 
     private CompletableFuture<Void> runDialog(TurnContext turnContext) {
-        return DialogContext.createContext(dialogs, turnContext, dialogState)
-                .thenCompose(dc -> {
-                    return dc.continueDialog().thenCompose(result -> {
-                        if (result.getStatus() == DialogTurnStatus.EMPTY) {
-                            return dc.beginDialog("loginPrompt").thenApply(r -> null);
-                        } else if (result.getStatus() == DialogTurnStatus.COMPLETE) {
-                            TokenResponse token = (TokenResponse) result.getResult();
-                            if (token != null) {
-                                LOG.infof("Token obtained (length: %d)", token.getToken().length());
-                                return turnContext.sendActivity(
-                                        String.format("You're signed in! Token length: %d", token.getToken().length())
-                                ).thenApply(r -> null);
-                            }
+        return dialogs.createContext(turnContext)
+            .thenCompose(dc -> dc.continueDialog()
+                .thenCompose(result -> {
+                    if (result.getStatus() == DialogTurnStatus.EMPTY) {
+                        return dc.beginDialog("loginPrompt").thenApply(r -> null);
+                    }
+                    if (result.getStatus() == DialogTurnStatus.COMPLETE) {
+                        Object res = result.getResult();
+                        if (res instanceof TokenResponse token && token.getToken() != null) {
+                            LOG.infof("Token obtained (length: %d)", token.getToken().length());
+                            return turnContext
+                                .sendActivity(String.format("You're signed in! Token length: %d", token.getToken().length()))
+                                .thenApply(r -> null);
                         }
-                        return CompletableFuture.completedFuture(null);
-                    });
-                });
+                    }
+                    return CompletableFuture.completedFuture(null);
+                }));
     }
 
     private void storeUserContext(TurnContext turnContext) {
@@ -114,7 +120,7 @@ public class TeamsBot extends ActivityHandler {
         CompletableFuture<TokenResult> future = new CompletableFuture<>();
 
         adapter.continueConversation(
-                System.getenv("MICROSOFT_APP_ID"),
+                appId,
                 context.getConversationReference(),
                 turnContext -> {
                     return adapter.getUserToken(turnContext, connectionName, null)

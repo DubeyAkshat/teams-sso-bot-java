@@ -1,4 +1,4 @@
-package com.example.teamsbot;
+package com.unifyapps.teamsbot;
 
 import io.quarkus.runtime.Quarkus;
 import io.quarkus.runtime.annotations.QuarkusMain;

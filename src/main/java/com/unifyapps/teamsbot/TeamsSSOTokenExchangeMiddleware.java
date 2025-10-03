@@ -11,7 +11,7 @@ import java.util.concurrent.CompletableFuture;
 public class TeamsSSOTokenExchangeMiddleware implements Middleware {
 
     private static final Logger LOG = Logger.getLogger(TeamsSSOTokenExchangeMiddleware.class);
-    private static final ObjectMapper mapper = new ObjectMapper();
+    private static final ObjectMapper mapper = new ObjectMapper().findAndRegisterModules();
 
     private final Storage storage;
     private final String connectionName;
